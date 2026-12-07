@@ -14,7 +14,6 @@ const CONFIG = {
   instagram: ''         // e.g. '@formeoptical'
 };
 
-document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,7 +153,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.conta
 
 /* ---------- hero + reveals ---------- */
 $$('.draw').forEach(p => p.setAttribute('pathLength', '1'));
-requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('is-loaded')));
+const markLoaded = () => document.body.classList.add('is-loaded');
+requestAnimationFrame(() => requestAnimationFrame(markLoaded));
+setTimeout(markLoaded, 150); // fallback if frames are throttled (background tabs)
 const io = 'IntersectionObserver' in window && !reduceMotion ? new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
 }, { rootMargin: '0px 0px -8% 0px', threshold: .08 }) : null;
